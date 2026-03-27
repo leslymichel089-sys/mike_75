@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIKE-75 v6.1 - TERMINAL</title>
+    <style>
+        :root { --gold: #D4AF37; --black: #050505; }
+        body { background: var(--black); color: var(--gold); font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .terminal { width: 90%; max-width: 800px; height: 80vh; border: 2px solid var(--gold); display: flex; flex-direction: column; padding: 20px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.2); }
+        #output { flex-grow: 1; overflow-y: auto; margin-bottom: 20px; padding-right: 10px; }
+        .input-area { display: flex; gap: 10px; border-top: 1px solid var(--gold); padding-top: 15px; }
+        input { background: transparent; border: none; color: white; flex-grow: 1; font-size: 1.1rem; outline: none; }
+        button { background: var(--gold); color: black; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+        .user { color: #fff; margin-bottom: 5px; }
+        .bot { color: var(--gold); margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div id="output"><div class="bot">SYSTÈME MIKE-75 PRÊT. EN ATTENTE D'ORDRES...</div></div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Entrez votre commande..." autofocus>
+            <button onclick="sendMessage()">LANCER</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const output = document.getElementById('output');
+            const message = input.value.trim();
+            if (!message) return;
+
+            output.innerHTML += `<div class="user">> ${message}</div>`;
+            input.value = '';
+
+            try {
+                const response = await fetch('/.netlify/functions/gemini', {
+                    method: 'POST',
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                output.innerHTML += `<div class="bot">MIKE-75: ${data.reply}</div>`;
+            } catch (err) {
+                output.innerHTML += `<div class="bot" style="color:red">ERREUR DE CONNEXION AU CERVEAU.</div>`;
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+        document.getElementById('userInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    </script>
+</body>
+</html>
